@@ -13,7 +13,7 @@ export default defineConfig({
     outline: { level: [2, 3], label: 'In this chapter' },
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: repo }],
-    editLink: { pattern: `${repo}/edit/main/book/:path`, text: 'Suggest a fix for this page' },
+    editLink: { pattern: `${repo}/edit/master/book/:path`, text: 'Suggest a fix for this page' },
     docFooter: { prev: 'Previous chapter', next: 'Next chapter' },
     sidebar: [
       { text: 'Read this first', link: '/' },

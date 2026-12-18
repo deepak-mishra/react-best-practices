@@ -77,7 +77,7 @@ The `<SlowTree />` element was created by `ScrollShell`'s parent, which didn't r
 
 **When not to.** Don't contort a component tree to save renders nobody can feel. If the profiler says the page renders in 2ms, leave it. This matters when the tree is big or a component is slow.
 
-Code: [`src/ch01-rendering/01-move-state-down`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch01-rendering/01-move-state-down)
+Code: [`src/ch01-rendering/01-move-state-down`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch01-rendering/01-move-state-down)
 
 ---
 
@@ -110,7 +110,7 @@ It isn't just inputs. Anything with state goes wrong: an open dropdown, a runnin
 
 **Don't do this either:** `key={Math.random()}` or `key={crypto.randomUUID()}` during render. It gives every row a new identity on every render, so React remounts the whole list every time. That's a performance bug and a focus bug in one line.
 
-Code: [`src/ch01-rendering/02-index-keys`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch01-rendering/02-index-keys)
+Code: [`src/ch01-rendering/02-index-keys`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch01-rendering/02-index-keys)
 
 ---
 
@@ -146,7 +146,7 @@ It usually sneaks in because the inner component wants a variable from the outer
 
 **When not to.** There's no case for this pattern. If you need a render helper that closes over local variables, call it as a function (`{renderField()}`) rather than as a component (`<Field />`). Then it's part of the parent's output and has no identity of its own.
 
-Code: [`src/ch01-rendering/03-component-inside-component`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch01-rendering/03-component-inside-component)
+Code: [`src/ch01-rendering/03-component-inside-component`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch01-rendering/03-component-inside-component)
 
 ---
 
@@ -185,7 +185,7 @@ New key, new instance, fresh state from `useState(user.name)`. No effect, no sta
 
 **When not to.** A key remounts the whole subtree, including anything below the editor that fetched on mount. If the subtree is big and only one field needs resetting, adjust that state during render instead, and store the previous id to compare against. That's rarer than people think. Reach for the key first.
 
-Code: [`src/ch01-rendering/04-reset-with-key`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch01-rendering/04-reset-with-key)
+Code: [`src/ch01-rendering/04-reset-with-key`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch01-rendering/04-reset-with-key)
 
 ---
 

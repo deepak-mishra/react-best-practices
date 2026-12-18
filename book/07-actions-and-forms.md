@@ -43,7 +43,7 @@ const [saved, dispatch, isPending] = useActionState(
 
 **When not to.** Sequential means the second save waits for the first. For independent requests, like liking two different posts, that's a needless delay. Use separate state per item, or a mutation library with per-key tracking.
 
-Code: [`src/ch07-actions/01-action-state`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch07-actions/01-action-state)
+Code: [`src/ch07-actions/01-action-state`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch07-actions/01-action-state)
 
 ---
 
@@ -87,7 +87,7 @@ Note the inner `startTransition` after `await`. State updates after an `await` i
 
 **When not to.** Don't be optimistic about things users can't easily verify or undo, like payments, deletes or sends. A spinner is the honest UI there.
 
-Code: [`src/ch07-actions/02-optimistic`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch07-actions/02-optimistic)
+Code: [`src/ch07-actions/02-optimistic`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch07-actions/02-optimistic)
 
 ---
 
@@ -124,7 +124,7 @@ const [values, setValues] = useState<Record<string, string>>({})
 
 **When not to.** Keep a field controlled when the UI reacts to it while typing: live validation, a character counter, a field that shows or hides other fields. Give that field its own local state instead of putting it in form-wide state. For complex forms, react-hook-form is built on exactly this uncontrolled-by-default idea.
 
-Code: [`src/ch07-actions/03-uncontrolled-forms`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch07-actions/03-uncontrolled-forms)
+Code: [`src/ch07-actions/03-uncontrolled-forms`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch07-actions/03-uncontrolled-forms)
 
 ---
 

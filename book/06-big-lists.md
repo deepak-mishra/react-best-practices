@@ -50,7 +50,7 @@ const endIndex = Math.min(rowCount, first + visible + overscan)
 
 **When not to.** Under a few hundred simple rows, windowing adds complexity for little gain, and it breaks the browser's find-in-page (Ctrl+F only sees rendered rows), plus some accessibility and printing expectations. For long, mostly static content, try `content-visibility: auto` in CSS first. The browser skips layout and paint for offscreen sections and you keep real DOM.
 
-Code: [`src/ch06-lists/01-windowing`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch06-lists/01-windowing)
+Code: [`src/ch06-lists/01-windowing`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch06-lists/01-windowing)
 
 ---
 
@@ -91,7 +91,7 @@ With the React Compiler on, the `memo` and `useCallback` come for free. The bool
 
 **When not to.** If rows are cheap and there are fifty of them, the broken version is fine and easier to read.
 
-Code: [`src/ch06-lists/02-row-selection`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch06-lists/02-row-selection)
+Code: [`src/ch06-lists/02-row-selection`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch06-lists/02-row-selection)
 
 ---
 

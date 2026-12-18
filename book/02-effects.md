@@ -39,7 +39,7 @@ If the object really has to exist outside the effect, because a child needs it t
 
 **When not to.** If an object comes from props and the parent doesn't memoize it, you can't fix it from inside the child. Destructure the primitive fields you actually use and depend on those.
 
-Code: [`src/ch02-effects/01-object-dependency`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/01-object-dependency)
+Code: [`src/ch02-effects/01-object-dependency`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/01-object-dependency)
 
 ---
 
@@ -77,7 +77,7 @@ useEffect(() => {
 
 **When not to.** If you're writing this by hand more than twice, stop and use a data library (TanStack Query, SWR, your framework's loader). They handle races, caching, dedup and retries, and they're the right answer for server state anyway (chapter 4). Know the pattern so you can review it; don't reinvent it in every component.
 
-Code: [`src/ch02-effects/02-fetch-race`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/02-fetch-race)
+Code: [`src/ch02-effects/02-fetch-race`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/02-fetch-race)
 
 ---
 
@@ -106,7 +106,7 @@ Only wrap it in `useMemo` if it's measurably slow. Filtering a few hundred items
 
 **When not to.** There's no good version of the broken pattern. The same rule covers its relatives: "reset state when a prop changes" is a key (section 1.4), and "notify the parent when state changes" belongs in the event handler that changed the state.
 
-Code: [`src/ch02-effects/03-derived-state`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/03-derived-state)
+Code: [`src/ch02-effects/03-derived-state`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/03-derived-state)
 
 ---
 
@@ -137,7 +137,7 @@ The effect no longer reads `count`, so it doesn't depend on it, and the interval
 
 **When not to.** The updater only helps when the new state depends on the old state of the *same* variable. When the callback needs some other fresh value, like a prop or another piece of state, you're in section 2.5.
 
-Code: [`src/ch02-effects/04-stale-closure`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/04-stale-closure)
+Code: [`src/ch02-effects/04-stale-closure`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/04-stale-closure)
 
 ---
 
@@ -173,7 +173,7 @@ useEffect(() => {
 
 **When not to.** Don't use it to hide a dependency you should react to. If changing `roomId` must reconnect, `roomId` stays in the array. Effect events can only be called from inside effects, not during render and not passed to children, and they have no stable identity. The linter enforces this.
 
-Code: [`src/ch02-effects/05-effect-event`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/05-effect-event)
+Code: [`src/ch02-effects/05-effect-event`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/05-effect-event)
 
 ---
 
@@ -202,7 +202,7 @@ useEffect(() => {
 
 **When not to.** Some things can't be undone, like "send this analytics event once per page view" or "POST this order". Those don't belong in an effect that runs on mount at all. Put them in the event handler that caused them (the click that placed the order), or guard at the module level for once-per-app work. Don't turn StrictMode off to make the symptom go away.
 
-Code: [`src/ch02-effects/06-strict-mode`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch02-effects/06-strict-mode)
+Code: [`src/ch02-effects/06-strict-mode`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch02-effects/06-strict-mode)
 
 ---
 

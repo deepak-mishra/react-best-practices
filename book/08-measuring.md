@@ -54,7 +54,7 @@ export function RenderBudget({ id, budgetMs, onSlowCommit, children }: Props) {
 
 **Proof.** A 20ms component inside a 5ms budget reports a slow `mount` commit. A cheap one inside a 50ms budget reports nothing.
 
-Code: [`src/ch08-measuring/01-profiler-budget`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch08-measuring/01-profiler-budget)
+Code: [`src/ch08-measuring/01-profiler-budget`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch08-measuring/01-profiler-budget)
 
 ## Common findings and where to look
 

@@ -38,7 +38,7 @@ function Dashboard() {
 
 **When not to.** Memoize at the boundary where the skip is worth something, then make *that* component's props stable. Wrapping every callback in `useCallback` "just in case" adds code and dependency arrays to maintain for no gain when the receiver isn't memoized. A `useCallback` passed to a plain `<button>` does nothing.
 
-Code: [`src/ch03-memoization/01-memo-inline-props`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch03-memoization/01-memo-inline-props)
+Code: [`src/ch03-memoization/01-memo-inline-props`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch03-memoization/01-memo-inline-props)
 
 ---
 
@@ -69,7 +69,7 @@ In practice, a memoized component that takes `children` is usually a sign the st
 
 **When not to.** If the children are cheap (they usually are), skip both the `memo` and the workaround.
 
-Code: [`src/ch03-memoization/02-memo-children`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch03-memoization/02-memo-children)
+Code: [`src/ch03-memoization/02-memo-children`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch03-memoization/02-memo-children)
 
 ---
 
@@ -124,7 +124,7 @@ Not in a rush. They're harmless under the compiler, and some of them are load-be
 
 **When not to use the compiler.** Very few cases now. If you're on React 17 or 18 it needs `react-compiler-runtime` and a `target` option. If a library depends on mutation patterns the compiler can't model, opt that file out.
 
-Code: [`src/ch03-memoization/03-react-compiler`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch03-memoization/03-react-compiler)
+Code: [`src/ch03-memoization/03-react-compiler`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch03-memoization/03-react-compiler)
 
 ---
 

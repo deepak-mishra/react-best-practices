@@ -67,7 +67,7 @@ The tab button stays responsive and the old tab stays on screen until the new on
 
 **When not to.** A transition can't make a controlled input itself non-blocking. The input's state update has to stay urgent. Defer what's downstream of it. And if the list is slow because it renders 10,000 rows, deferring hides the problem. Chapter 6 fixes it.
 
-Code: [`src/ch05-concurrent/01-deferred-value`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch05-concurrent/01-deferred-value)
+Code: [`src/ch05-concurrent/01-deferred-value`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch05-concurrent/01-deferred-value)
 
 ---
 
@@ -101,7 +101,7 @@ And start both requests *above* the boundaries, so they run in parallel. If `Fee
 
 **When not to.** Too many boundaries are a problem too. Ten skeletons popping in one at a time in random order looks worse than one short wait. Group things that belong together visually, and let React 19's batched reveals smooth out pieces that resolve close together.
 
-Code: [`src/ch05-concurrent/02-suspense-boundaries`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch05-concurrent/02-suspense-boundaries)
+Code: [`src/ch05-concurrent/02-suspense-boundaries`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch05-concurrent/02-suspense-boundaries)
 
 ---
 
@@ -131,7 +131,7 @@ When hidden, React hides the children with `display: none`, keeps their state an
 
 **When not to.** Hidden trees still hold memory and DOM nodes. Five hidden tabs of 10,000-row tables is a memory problem. Media keeps playing because the `<video>` element is still in the document; pause it in an effect cleanup. And since effects re-run on show, this is section 2.6 again: an effect without a correct cleanup will misbehave here.
 
-Code: [`src/ch05-concurrent/03-activity`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch05-concurrent/03-activity)
+Code: [`src/ch05-concurrent/03-activity`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch05-concurrent/03-activity)
 
 > **Aside: `<ViewTransition>`.** React 19.3 added `<ViewTransition>` and `addTransitionType`, which animate between states using the browser's View Transitions API. Updates inside `startTransition`, `useDeferredValue` and Suspense reveals can animate. It belongs to this chapter because it only works with those concurrent updates. It's not covered here because it's about motion, not performance.
 

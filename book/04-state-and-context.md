@@ -66,7 +66,7 @@ Components that only fire actions (an "add" button deep in a product card) read 
 
 **When not to.** Don't split a context into ten for a value that changes once per session, like the current user. The problem is frequency multiplied by the number of consumers. A theme that changes when someone clicks a toggle is fine in any shape.
 
-Code: [`src/ch04-state/01-context-fan-out`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch04-state/01-context-fan-out)
+Code: [`src/ch04-state/01-context-fan-out`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch04-state/01-context-fan-out)
 
 ---
 
@@ -121,7 +121,7 @@ Select primitives, call the hook twice, or use your library's shallow-equality h
 
 **`useSyncExternalStore` vs `useEffect` + `useState`.** Subscribing in an effect and copying into state works until concurrent rendering. During a transition React can render part of the tree, yield, and continue. If the store changes in between, half the tree shows the old value and half the new one ("tearing"). `useSyncExternalStore` is how React guarantees one consistent snapshot per render. Any time you subscribe to something mutable outside React, use it.
 
-Code: [`src/ch04-state/02-external-store`](https://github.com/deepak-mishra/react-best-practices/tree/main/src/ch04-state/02-external-store)
+Code: [`src/ch04-state/02-external-store`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch04-state/02-external-store)
 
 ---
 
