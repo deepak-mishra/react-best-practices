@@ -13,7 +13,7 @@ const AppContext = createContext<AppState | null>(null)
 
 function useApp(): AppState {
   const value = use(AppContext)
-  if (!value) throw new Error('useApp must be used inside <AppProvider>')
+  if (!value) throw new Error('useApp must be used inside <BrokenProvider>')
   return value
 }
 
@@ -85,11 +85,24 @@ function FixedAddButton() {
   )
 }
 
+// Reads only the actions context, so cart count changes never reach it.
+function QuickAddLink() {
+  trackRender('QuickAddLink')
+  const actions = use(CartActionsContext)
+  if (!actions) throw new Error('QuickAddLink must be used inside <FixedProvider>')
+  return (
+    <button type="button" onClick={actions.addToCart}>
+      quick add
+    </button>
+  )
+}
+
 export function FixedShop() {
   return (
     <FixedProvider>
       <FixedThemedLogo />
       <FixedAddButton />
+      <QuickAddLink />
     </FixedProvider>
   )
 }

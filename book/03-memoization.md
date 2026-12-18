@@ -20,17 +20,22 @@ const Chart = memo(function Chart({ options, onPointClick }: ChartProps) { ... }
 <Chart options={{ color: 'teal' }} onPointClick={(i) => console.info(i)} />
 ```
 
-**Why.** Both props are new on every render. `memo` compares them, finds them different, and renders. You've paid for the comparison and the render. This is strictly worse than not using `memo`.
+**Why.** Both props are new on every render. `memo` compares them, finds them different, and renders. The comparison itself is cheap. The real cost is that you've added `memo` to the code, and a reader will assume this component is skipped when it never is.
 
 **Fix.** Hoist what never changes out of the component. Memoize what depends on render values.
 
 ```tsx
-const chartOptions = { color: 'teal' }   // module level, created once
+const chartOptions = { color: 'teal' } // module level, created once
 
-function Dashboard() {
+function Dashboard({ accent }: { accent: string }) {
   const options = useMemo(() => ({ color: accent }), [accent])
   const onPointClick = useCallback((index: number) => console.info(index), [])
-  return <Chart options={options} onPointClick={onPointClick} />
+  return (
+    <>
+      <Chart options={options} onPointClick={onPointClick} />
+      <Chart options={chartOptions} onPointClick={onPointClick} />
+    </>
+  )
 }
 ```
 
@@ -77,24 +82,26 @@ Code: [`src/ch03-memoization/02-memo-children`](https://github.com/deepak-mishra
 
 The compiler is a Babel plugin (`babel-plugin-react-compiler`, 1.0 since October 2025). It analyzes each component and hook and inserts fine-grained caching: JSX elements, computed values and callbacks are reused when their inputs haven't changed. In effect it writes the `memo`, `useMemo` and `useCallback` you would have written, at a finer grain than you'd bother with, and it doesn't forget a dependency.
 
-Here is chapter 1's broken page again, with no manual memoization at all:
+Here's the shape of chapter 1's broken page, state in a parent and a child that doesn't read it, with no manual memoization at all:
 
 ```tsx
 export function CompiledList({ onRowRender }: Props) {
   'use memo'
   const [filter, setFilter] = useState('')
   return (
-    <div>
+    <>
       <input value={filter} onChange={(e) => setFilter(e.target.value)} />
       <ul>
         <Row label="first" onRender={onRowRender} />
       </ul>
-    </div>
+    </>
   )
 }
 ```
 
 **Proof.** Three keystrokes. Without the compiler, `Row` renders 4 times. With it, once. The compiler cached the `<Row>` element because `onRowRender` didn't change, and React skipped it like the `children` trick in section 1.1.
+
+That caching has a limit worth knowing: elements created per item inside `.map` are not cached. Section 6.2 measures it.
 
 ### Setting it up with Vite 8
 
@@ -116,6 +123,7 @@ This repo passes `{ compilationMode: 'annotation' }` so only functions marked `'
 - **It doesn't fix chapter 2.** An effect with an object dependency built inside the effect, or a missing cleanup, is a logic bug. The compiler stabilizes references you create in render; it doesn't change what your effect does.
 - **It doesn't make a slow component fast.** If one render of `Row` costs 40ms, it still costs 40ms when it does run. Skipping renders only helps when the skip is possible.
 - **It doesn't rescue code that breaks the Rules of React.** Mutating props or state, reading refs during render, conditional hooks: the compiler either skips that function or preserves the bug. Turn on the React hooks ESLint plugin's compiler rules; they flag these.
+- **It doesn't cache list items.** Rows created inside `.map` are rebuilt on every parent render. In section 6.2 the compiled table still renders 3,000 rows where the hand-memoized one renders 1,003.
 - **It doesn't remove the need to understand this chapter.** When a compiled component still re-renders, the reason is one of the things above, usually a prop that's genuinely new each time, like an object from a parent that isn't compiled, or from a library.
 
 ### Should you delete your existing `useMemo` calls?

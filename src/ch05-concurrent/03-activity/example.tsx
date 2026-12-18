@@ -7,15 +7,21 @@ function Composer() {
 
 type Tab = 'compose' | 'inbox'
 
-function TabBar({ onSelect }: { onSelect: (tab: Tab) => void }) {
+const tabs: Tab[] = ['compose', 'inbox']
+
+function TabBar({ current, onSelect }: { current: Tab; onSelect: (tab: Tab) => void }) {
   return (
     <nav>
-      <button type="button" onClick={() => onSelect('compose')}>
-        compose
-      </button>
-      <button type="button" onClick={() => onSelect('inbox')}>
-        inbox
-      </button>
+      {tabs.map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          aria-pressed={tab === current}
+          onClick={() => onSelect(tab)}
+        >
+          {tab}
+        </button>
+      ))}
     </nav>
   )
 }
@@ -26,10 +32,10 @@ function TabBar({ onSelect }: { onSelect: (tab: Tab) => void }) {
 export function BrokenMail() {
   const [tab, setTab] = useState<Tab>('compose')
   return (
-    <div>
-      <TabBar onSelect={setTab} />
+    <>
+      <TabBar current={tab} onSelect={setTab} />
       {tab === 'compose' ? <Composer /> : <p>inbox</p>}
-    </div>
+    </>
   )
 }
 
@@ -38,12 +44,12 @@ export function BrokenMail() {
 export function FixedMail() {
   const [tab, setTab] = useState<Tab>('compose')
   return (
-    <div>
-      <TabBar onSelect={setTab} />
+    <>
+      <TabBar current={tab} onSelect={setTab} />
       <Activity mode={tab === 'compose' ? 'visible' : 'hidden'}>
         <Composer />
       </Activity>
       {tab === 'inbox' && <p>inbox</p>}
-    </div>
+    </>
   )
 }

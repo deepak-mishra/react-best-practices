@@ -11,14 +11,14 @@ const Card = memo(function Card({ children }: { children: ReactNode }) {
 export function BrokenPanel() {
   const [count, setCount] = useState(0)
   return (
-    <div>
+    <>
       <button type="button" onClick={() => setCount((n) => n + 1)}>
         refresh {count}
       </button>
       <Card>
         <strong>Revenue</strong>
       </Card>
-    </div>
+    </>
   )
 }
 
@@ -30,11 +30,11 @@ const revenueTitle = <strong>Revenue</strong>
 export function FixedPanel() {
   const [count, setCount] = useState(0)
   return (
-    <div>
+    <>
       <button type="button" onClick={() => setCount((n) => n + 1)}>
         refresh {count}
       </button>
       <Card>{revenueTitle}</Card>
-    </div>
+    </>
   )
 }

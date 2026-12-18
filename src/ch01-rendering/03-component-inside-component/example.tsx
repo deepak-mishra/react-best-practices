@@ -14,12 +14,12 @@ export function BrokenForm() {
   }
 
   return (
-    <div>
+    <>
       <Field />
       <button type="button" onClick={() => setSaves((n) => n + 1)}>
         save ({saves})
       </button>
-    </div>
+    </>
   )
 }
 
@@ -31,11 +31,11 @@ function Field() {
 export function FixedForm() {
   const [saves, setSaves] = useState(0)
   return (
-    <div>
+    <>
       <Field />
       <button type="button" onClick={() => setSaves((n) => n + 1)}>
         save ({saves})
       </button>
-    </div>
+    </>
   )
 }

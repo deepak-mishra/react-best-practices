@@ -27,7 +27,12 @@ const cases: Case[] = [
     Fixed: () => <TodoList keyBy="id" />,
   },
   { id: '1.3', title: 'Component inside component', Broken: BrokenForm, Fixed: FixedForm },
-  { id: '3.1', title: 'memo with inline props', Broken: BrokenDashboard, Fixed: FixedDashboard },
+  {
+    id: '3.1',
+    title: 'memo with inline props',
+    Broken: BrokenDashboard,
+    Fixed: () => <FixedDashboard accent="teal" />,
+  },
   { id: '3.2', title: 'memo with children', Broken: BrokenPanel, Fixed: FixedPanel },
   { id: '4.1', title: 'Context fan-out', Broken: BrokenShop, Fixed: FixedShop },
   { id: '5.1', title: 'Typing lag (throttle CPU 4x)', Broken: BrokenSearch, Fixed: FixedSearch },
@@ -58,6 +63,7 @@ export function App() {
               <button
                 type="button"
                 className={c.id === selected.id ? 'active' : undefined}
+                aria-current={c.id === selected.id ? 'page' : undefined}
                 onClick={() => setSelectedId(c.id)}
               >
                 {c.id} {c.title}

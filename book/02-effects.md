@@ -30,10 +30,12 @@ useEffect(() => connect(options), [options])
 **Fix.** Depend on primitives and build the object inside the effect:
 
 ```tsx
-useEffect(() => connect({ roomId, serverUrl: 'wss://chat.example' }), [roomId])
+useEffect(() => connect({ roomId, serverUrl: 'wss://chat.example' }), [roomId, connect])
 ```
 
-If the object really has to exist outside the effect, because a child needs it too, memoize it on the primitives it's built from: `useMemo(() => ({ roomId, serverUrl }), [roomId])`.
+`connect` comes from props, so it's a dependency too. If the parent passes a stable function (a module-level import, or one it memoized), it never triggers a re-run.
+
+If the object really has to exist outside the effect, because a child needs it too, memoize it on the values it's built from: `useMemo(() => ({ roomId, serverUrl: 'wss://chat.example' }), [roomId])`.
 
 **Proof.** Typing "hi there" (8 characters): 9 connections in the broken version, 1 in both fixed versions.
 
@@ -58,22 +60,31 @@ useEffect(() => {
 **Fix.** Use the cleanup. It runs before the next effect, so it can mark the previous request as obsolete:
 
 ```tsx
+const [loaded, setLoaded] = useState<{ userId: string; name: string } | null>(null)
+
 useEffect(() => {
   const controller = new AbortController()
   let ignore = false
-  fetchUser(userId, controller.signal).then((result) => {
-    if (!ignore) setName(result)
-  })
+  fetchUser(userId, controller.signal).then(
+    (name) => {
+      if (!ignore) setLoaded({ userId, name })
+    },
+    (error: unknown) => {
+      if (!controller.signal.aborted) throw error
+    },
+  )
   return () => {
     ignore = true
     controller.abort()
   }
-}, [userId])
+}, [userId, fetchUser])
+
+return <p>{loaded?.userId === userId ? loaded.name : 'loading'}</p>
 ```
 
-`abort()` cancels the network request so you stop paying for it. The `ignore` flag handles anything that resolves anyway, like a promise that ignores the signal or a cached result.
+`abort()` cancels the network request so you stop paying for it, and makes `fetch` reject with an `AbortError`, which the second `.then` argument swallows so it doesn't surface as an unhandled rejection. The `ignore` flag handles anything that resolves anyway, like a promise that ignores the signal or a cached result. Storing which user the data belongs to closes the last gap: while user 2 loads, the screen says "loading" instead of user 1's name.
 
-**Proof.** The test uses a fake server that answers request 2 first and request 1 second. Broken ends on "Alice", the wrong user. Fixed ends on "Bob".
+**Proof.** The test uses a fake server that answers request 2 first and request 1 second. Broken ends on "Alice", the wrong user. Fixed ends on "Bob". A second test switches users after user 1 has loaded: broken keeps showing "Alice" under user 2, fixed shows "loading".
 
 **When not to.** If you're writing this by hand more than twice, stop and use a data library (TanStack Query, SWR, your framework's loader). They handle races, caching, dedup and retries, and they're the right answer for server state anyway (chapter 4). Know the pattern so you can review it; don't reinvent it in every component.
 
@@ -102,7 +113,7 @@ const remaining = items.filter((item) => !item.done).length
 
 Only wrap it in `useMemo` if it's measurably slow. Filtering a few hundred items isn't.
 
-**Proof.** Broken: 2 renders on mount. Fixed: 1. Both show "1 left" in the end; only one of them shows it on the first paint.
+**Proof.** Broken: 2 renders on mount, and the first one rendered "0 left". Fixed: 1 render, "1 left" from the start.
 
 **When not to.** There's no good version of the broken pattern. The same rule covers its relatives: "reset state when a prop changes" is a key (section 1.4), and "notify the parent when state changes" belongs in the event handler that changed the state.
 

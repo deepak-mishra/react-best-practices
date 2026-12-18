@@ -15,17 +15,20 @@ export function BrokenProfile({ userId, fetchUser }: Props) {
   return <p>{name ?? 'loading'}</p>
 }
 
+type Loaded = { userId: string; name: string }
+
 // Fixed: the cleanup runs before the next effect, so it can cancel the old
 // request. Abort stops the network work; the ignore flag covers any promise
-// that resolves anyway.
+// that resolves anyway. Storing which user the data belongs to means the
+// previous user's name is never shown under the new id while loading.
 export function FixedProfile({ userId, fetchUser }: Props) {
-  const [name, setName] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     let ignore = false
     fetchUser(userId, controller.signal).then(
-      (result) => {
-        if (!ignore) setName(result)
+      (name) => {
+        if (!ignore) setLoaded({ userId, name })
       },
       (error: unknown) => {
         if (!controller.signal.aborted) throw error
@@ -36,5 +39,5 @@ export function FixedProfile({ userId, fetchUser }: Props) {
       controller.abort()
     }
   }, [userId, fetchUser])
-  return <p>{name ?? 'loading'}</p>
+  return <p>{loaded?.userId === userId ? loaded.name : 'loading'}</p>
 }

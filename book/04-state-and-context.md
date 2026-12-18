@@ -26,7 +26,7 @@ That makes two mistakes very cheap to make: a value object rebuilt on every rend
 **Symptom.** Adding an item to the cart re-renders the logo, the nav, the footer, everything that reads "the app context".
 
 ```tsx
-function AppProvider({ children }) {
+function AppProvider({ children }: { children: ReactNode }) {
   const [cartCount, setCartCount] = useState(0)
   const value = { theme: 'light', cartCount, addToCart: () => setCartCount((n) => n + 1) }
   return <AppContext value={value}>{children}</AppContext>
@@ -47,7 +47,7 @@ const ThemeContext = createContext<'light' | 'dark'>('light')
 const CartCountContext = createContext(0)
 const CartActionsContext = createContext<CartActions | null>(null)
 
-function Provider({ children }) {
+function Provider({ children }: { children: ReactNode }) {
   const [cartCount, setCartCount] = useState(0)
   const actions = useMemo(() => ({ addToCart: () => setCartCount((n) => n + 1) }), [])
   return (
@@ -62,7 +62,7 @@ function Provider({ children }) {
 
 Components that only fire actions (an "add" button deep in a product card) read `CartActionsContext` and never re-render on count changes.
 
-**Proof.** Three items added. Broken: `Logo` renders 4 times. Fixed: once.
+**Proof.** Three items added. Broken: `Logo` renders 4 times. Fixed: once. A "quick add" button that reads only `CartActionsContext` renders once while it adds two items.
 
 **When not to.** Don't split a context into ten for a value that changes once per session, like the current user. The problem is frequency multiplied by the number of consumers. A theme that changes when someone clicks a toggle is fine in any shape.
 

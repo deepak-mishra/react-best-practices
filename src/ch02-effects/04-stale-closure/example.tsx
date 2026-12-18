@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 // count from the first render, which is 0, forever. It sets 0 + 1 every tick.
 export function BrokenTicker() {
   const [count, setCount] = useState(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the missing dependency is the bug being demonstrated
   useEffect(() => {
     const id = setInterval(() => setCount(count + 1), 1000)
     return () => clearInterval(id)

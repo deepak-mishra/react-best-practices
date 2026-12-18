@@ -28,23 +28,32 @@ export function BrokenLike({ initialLikes, sendLike }: Props) {
 // set the real state. Failure: you don't, and the optimistic value is gone.
 export function FixedLike({ initialLikes, sendLike }: Props) {
   const [likes, setLikes] = useState(initialLikes)
-  const [optimisticLikes, addOptimisticLike] = useOptimistic(likes, (current) => current + 1)
+  const [error, setError] = useState<string | null>(null)
+  const [optimisticLikes, addOptimisticLikes] = useOptimistic(
+    likes,
+    (current, delta: number) => current + delta,
+  )
   return (
-    <button
-      type="button"
-      onClick={() =>
-        startTransition(async () => {
-          addOptimisticLike(null)
-          try {
-            await sendLike()
-            startTransition(() => setLikes((n) => n + 1))
-          } catch {
-            // Nothing to undo. Show a toast here in real code.
-          }
-        })
-      }
-    >
-      {optimisticLikes} likes
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          startTransition(async () => {
+            setError(null)
+            addOptimisticLikes(1)
+            try {
+              await sendLike()
+              startTransition(() => setLikes((n) => n + 1))
+            } catch {
+              // Nothing to undo: the optimistic value disappears on its own.
+              startTransition(() => setError('Could not save your like. Try again.'))
+            }
+          })
+        }
+      >
+        {optimisticLikes} likes
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </>
   )
 }

@@ -4,7 +4,7 @@ import { BrokenForm, FixedForm } from './example'
 
 test('broken: a parent re-render wipes the nested component state', async () => {
   render(<BrokenForm />)
-  await userEvent.type(screen.getByLabelText('name'), 'D')
+  await userEvent.type(screen.getByLabelText('name'), 'Dee')
   await userEvent.click(screen.getByRole('button'))
   expect(screen.getByLabelText('name')).toHaveValue('')
 })

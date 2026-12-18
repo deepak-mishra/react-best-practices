@@ -12,14 +12,15 @@ type Props = { roomId: string; connect: Connector }
 export function BrokenChat({ roomId, connect }: Props) {
   const [message, setMessage] = useState('')
   const options = { roomId, serverUrl: 'wss://chat.example' }
-  useEffect(() => connect(options), [options])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the unstable object dependency is the bug being demonstrated
+  useEffect(() => connect(options), [options, connect])
   return <input aria-label="message" value={message} onChange={(e) => setMessage(e.target.value)} />
 }
 
 // Fixed: depend on the primitives and build the object inside the effect.
 export function FixedChat({ roomId, connect }: Props) {
   const [message, setMessage] = useState('')
-  useEffect(() => connect({ roomId, serverUrl: 'wss://chat.example' }), [roomId])
+  useEffect(() => connect({ roomId, serverUrl: 'wss://chat.example' }), [roomId, connect])
   return <input aria-label="message" value={message} onChange={(e) => setMessage(e.target.value)} />
 }
 
@@ -28,6 +29,6 @@ export function FixedChat({ roomId, connect }: Props) {
 export function MemoChat({ roomId, connect }: Props) {
   const [message, setMessage] = useState('')
   const options = useMemo(() => ({ roomId, serverUrl: 'wss://chat.example' }), [roomId])
-  useEffect(() => connect(options), [options])
+  useEffect(() => connect(options), [options, connect])
   return <input aria-label="message" value={message} onChange={(e) => setMessage(e.target.value)} />
 }

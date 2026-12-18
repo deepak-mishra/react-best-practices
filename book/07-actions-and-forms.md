@@ -64,26 +64,32 @@ onClick={() => {
 
 ```tsx
 const [likes, setLikes] = useState(initialLikes)
-const [optimisticLikes, addOptimisticLike] = useOptimistic(likes, (current) => current + 1)
+const [error, setError] = useState<string | null>(null)
+const [optimisticLikes, addOptimisticLikes] = useOptimistic(
+  likes,
+  (current, delta: number) => current + delta,
+)
 
 onClick={() =>
   startTransition(async () => {
-    addOptimisticLike(null)
+    setError(null)
+    addOptimisticLikes(1)
     try {
       await sendLike()
       startTransition(() => setLikes((n) => n + 1))
     } catch {
-      // nothing to undo
+      // nothing to undo: the optimistic value disappears on its own
+      startTransition(() => setError('Could not save your like. Try again.'))
     }
   })
 }
 ```
 
-On success you commit the real state, which now matches the optimistic one. On failure you do nothing and the optimistic value disappears.
+On success you commit the real state, which now matches the optimistic one. On failure there's nothing to undo: the optimistic value disappears, and all that's left is telling the user.
 
 Note the inner `startTransition` after `await`. State updates after an `await` inside a transition are not automatically part of it. That's a current React limitation, and the docs tell you to wrap them again.
 
-**Proof.** Both versions show "11 likes" while the request is in flight. When it fails, broken stays at 11 and fixed goes back to 10. A successful like stays at 11.
+**Proof.** Both versions show "11 likes" while the request is in flight. When it fails, broken stays at 11 and fixed goes back to 10 and shows an alert. A successful like stays at 11.
 
 **When not to.** Don't be optimistic about things users can't easily verify or undo, like payments, deletes or sends. A spinner is the honest UI there.
 
@@ -112,7 +118,11 @@ const [values, setValues] = useState<Record<string, string>>({})
 **Fix.** The DOM already stores what's in each input. Read it once, on submit:
 
 ```tsx
-<form action={(formData) => onSubmit(Object.fromEntries(formData))}>
+<form
+  action={(formData) =>
+    onSubmit(Object.fromEntries([...formData].map(([key, value]) => [key, String(value)])))
+  }
+>
   {fieldNames.map((name) => <Field key={name} name={name} />)}
   <button type="submit">save</button>
 </form>

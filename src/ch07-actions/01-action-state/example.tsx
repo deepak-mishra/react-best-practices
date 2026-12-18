@@ -18,7 +18,7 @@ export function BrokenCart({ save }: Props) {
   }
 
   return (
-    <div>
+    <>
       <button type="button" onClick={() => submit(1)}>
         one
       </button>
@@ -27,7 +27,7 @@ export function BrokenCart({ save }: Props) {
       </button>
       <p>saved {saved}</p>
       {isSaving && <p>saving</p>}
-    </div>
+    </>
   )
 }
 

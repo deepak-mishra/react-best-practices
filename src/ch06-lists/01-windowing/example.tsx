@@ -27,16 +27,30 @@ export function FixedOrders() {
     viewportHeight: VIEWPORT_HEIGHT,
   })
   return (
-    <div className="orders-viewport" style={{ height: VIEWPORT_HEIGHT }} onScroll={view.onScroll}>
+    <section
+      className="orders-viewport"
+      aria-label="Orders"
+      // A scrollable region must be reachable by keyboard, or keyboard users
+      // can't scroll it (axe rule: scrollable-region-focusable).
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable scroll container is intentional
+      tabIndex={0}
+      style={{ height: VIEWPORT_HEIGHT }}
+      onScroll={view.onScroll}
+    >
       <div style={{ height: view.totalHeight }}>
         <ul style={{ transform: `translateY(${view.offsetTop}px)` }}>
-          {rows.slice(view.startIndex, view.endIndex).map((row) => (
-            <li key={row} style={{ height: ROW_HEIGHT }}>
+          {rows.slice(view.startIndex, view.endIndex).map((row, offset) => (
+            <li
+              key={row}
+              aria-setsize={rows.length}
+              aria-posinset={view.startIndex + offset + 1}
+              style={{ height: ROW_HEIGHT }}
+            >
               {row}
             </li>
           ))}
         </ul>
       </div>
-    </div>
+    </section>
   )
 }

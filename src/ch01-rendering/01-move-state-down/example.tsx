@@ -11,10 +11,10 @@ function SlowTree() {
 export function BrokenPage() {
   const [query, setQuery] = useState('')
   return (
-    <div>
+    <>
       <input aria-label="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       <SlowTree />
-    </div>
+    </>
   )
 }
 
@@ -26,32 +26,32 @@ function SearchBox() {
 
 export function FixedPage() {
   return (
-    <div>
+    <>
       <SearchBox />
       <SlowTree />
-    </div>
+    </>
   )
 }
 
-// Fix 2: when the state has to wrap the slow part (a layout that tracks
-// scroll, say), pass the slow part in as children. The element was created
-// by the parent, so React sees the same object and skips it.
-function ScrollShell({ children }: { children: ReactNode }) {
-  const [scrolled, setScrolled] = useState(0)
+// Fix 2: when the state has to wrap the slow part (a panel that tracks
+// whether it's pinned, say), pass the slow part in as children. The element
+// was created by the parent, so React sees the same object and skips it.
+function PinnablePanel({ children }: { children: ReactNode }) {
+  const [isPinned, setIsPinned] = useState(false)
   return (
-    <div>
-      <button type="button" onClick={() => setScrolled((n) => n + 1)}>
-        scroll ({scrolled})
+    <section className={isPinned ? 'pinned' : undefined}>
+      <button type="button" aria-pressed={isPinned} onClick={() => setIsPinned((p) => !p)}>
+        pin
       </button>
       {children}
-    </div>
+    </section>
   )
 }
 
 export function FixedWithChildren() {
   return (
-    <ScrollShell>
+    <PinnablePanel>
       <SlowTree />
-    </ScrollShell>
+    </PinnablePanel>
   )
 }

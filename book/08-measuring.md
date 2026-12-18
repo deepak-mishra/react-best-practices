@@ -14,7 +14,7 @@ With 4x CPU throttling a 40ms render on your laptop becomes roughly 160ms, which
 
 ### 1. Reproduce under realistic conditions
 
-Open Chrome DevTools, Performance panel, set CPU throttling to 4x or 6x. Use a production build (`pnpm build && pnpm preview`): development React does extra work (StrictMode double renders, warnings, owner stacks) and will mislead you about size.
+Open Chrome DevTools, Performance panel, set CPU throttling to 4x or 6x. Use a production build (`pnpm build && pnpm preview`): development React does extra work (StrictMode double renders, warnings, owner stacks) and will mislead you about speed.
 
 ### 2. Find the slow interaction
 
@@ -50,7 +50,7 @@ export function RenderBudget({ id, budgetMs, onSlowCommit, children }: Props) {
 
 `actualDuration` is the time spent rendering the subtree in that commit. `baseDuration` is an estimate of rendering the whole subtree with no memoization. A big gap between them means memoization is pulling its weight.
 
-`<Profiler>` is disabled in normal production builds. To measure in production, alias `react-dom/client` to `react-dom/profiling` for a sampled subset of users, and send slow commits to your logging, together with real-user INP from the `web-vitals` library. That's what tells you whether the checkout page is slow for real customers, not just on your laptop.
+`<Profiler>` is disabled in normal production builds. To measure in production, make a second build that aliases `react-dom/client` to `react-dom/profiling`, serve it to a sampled subset of users (a canary or a percentage rollout), and send slow commits to your logging, together with real-user INP from the `web-vitals` library. The alias is a build-time switch, so sampling has to happen at the deploy or routing level. That's what tells you whether the checkout page is slow for real customers, not just on your laptop.
 
 **Proof.** A 20ms component inside a 5ms budget reports a slow `mount` commit. A cheap one inside a 50ms budget reports nothing.
 

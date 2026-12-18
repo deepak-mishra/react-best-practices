@@ -1,6 +1,10 @@
 import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from 'react'
 
-export type SlowCommit = { id: string; phase: string; actualDuration: number }
+export type SlowCommit = {
+  id: string
+  phase: Parameters<ProfilerOnRenderCallback>[1]
+  actualDuration: number
+}
 
 type Props = {
   id: string

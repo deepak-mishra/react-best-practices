@@ -22,6 +22,14 @@ test.each([
   expect(screen.getByRole('button')).toHaveTextContent(expected)
 })
 
+test('fixed: a failed like tells the user', async () => {
+  const { sendLike, settle } = server('fail')
+  render(<FixedLike initialLikes={10} sendLike={sendLike} />)
+  await act(async () => fireEvent.click(screen.getByRole('button')))
+  await settle()
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not save your like')
+})
+
 test('fixed: a successful like sticks', async () => {
   const { sendLike, settle } = server('ok')
   render(<FixedLike initialLikes={10} sendLike={sendLike} />)

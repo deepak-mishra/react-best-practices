@@ -1,4 +1,5 @@
 import { memo, useDeferredValue, useState, useTransition } from 'react'
+import { trackRender } from '../../shared/render-count'
 
 const allProducts = Array.from({ length: 5_000 }, (_, i) => `product ${i}`)
 
@@ -10,7 +11,8 @@ function burnCpu(milliseconds: number) {
   }
 }
 
-const SlowResults = memo(function SlowResults({ query }: { query: string }) {
+function Results({ query }: { query: string }) {
+  trackRender('Results')
   const matches = allProducts.filter((p) => p.includes(query)).slice(0, 200)
   return (
     <ul>
@@ -20,17 +22,19 @@ const SlowResults = memo(function SlowResults({ query }: { query: string }) {
       })}
     </ul>
   )
-})
+}
+
+const SlowResults = memo(Results)
 
 // Broken: the input and the 60ms list render are the same urgent update.
 // The keystroke can't paint until the list is done. Typing feels sticky.
 export function BrokenSearch() {
   const [query, setQuery] = useState('')
   return (
-    <div>
+    <>
       <input aria-label="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       <SlowResults query={query} />
-    </div>
+    </>
   )
 }
 
@@ -43,12 +47,25 @@ export function FixedSearch() {
   const deferredQuery = useDeferredValue(query)
   const isStale = query !== deferredQuery
   return (
-    <div>
+    <>
       <input aria-label="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className={isStale ? 'stale' : undefined}>
         <SlowResults query={deferredQuery} />
       </div>
-    </div>
+    </>
+  )
+}
+
+// Deferred but not memoized: the urgent render still re-renders the list,
+// with the old query, so every keystroke pays for the list twice.
+export function DeferredWithoutMemo() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+  return (
+    <>
+      <input aria-label="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <Results query={deferredQuery} />
+    </>
   )
 }
 
@@ -58,14 +75,22 @@ export function TabsWithTransition() {
   const [tab, setTab] = useState<'about' | 'products'>('about')
   const [isPending, startTransition] = useTransition()
   return (
-    <div>
-      <button type="button" onClick={() => startTransition(() => setTab('about'))}>
+    <>
+      <button
+        type="button"
+        aria-pressed={tab === 'about'}
+        onClick={() => startTransition(() => setTab('about'))}
+      >
         about
       </button>
-      <button type="button" onClick={() => startTransition(() => setTab('products'))}>
+      <button
+        type="button"
+        aria-pressed={tab === 'products'}
+        onClick={() => startTransition(() => setTab('products'))}
+      >
         products {isPending ? '(loading)' : ''}
       </button>
       {tab === 'about' ? <p>About us</p> : <SlowResults query="" />}
-    </div>
+    </>
   )
 }

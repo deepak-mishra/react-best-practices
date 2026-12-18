@@ -30,10 +30,10 @@ Three of the four examples below are that one rule biting.
 export function BrokenPage() {
   const [query, setQuery] = useState('')
   return (
-    <div>
+    <>
       <input value={query} onChange={(e) => setQuery(e.target.value)} />
       <SlowTree />
-    </div>
+    </>
   )
 }
 ```
@@ -50,30 +50,37 @@ function SearchBox() {
 
 export function FixedPage() {
   return (
-    <div>
+    <>
       <SearchBox />
       <SlowTree />
-    </div>
+    </>
   )
 }
 ```
 
-**Fix two: pass the slow part as children.** Sometimes the state has to wrap the slow part, like a layout that tracks scroll position. Take the slow part as `children` instead of rendering it yourself:
+**Fix two: pass the slow part as children.** Sometimes the state has to wrap the slow part, like a panel that can be pinned and restyles itself. Take the slow part as `children` instead of rendering it yourself:
 
 ```tsx
-function ScrollShell({ children }: { children: ReactNode }) {
-  const [scrolled, setScrolled] = useState(0)
-  return <div onScroll={...}>{children}</div>
+function PinnablePanel({ children }: { children: ReactNode }) {
+  const [isPinned, setIsPinned] = useState(false)
+  return (
+    <section className={isPinned ? 'pinned' : undefined}>
+      <button type="button" aria-pressed={isPinned} onClick={() => setIsPinned((p) => !p)}>
+        pin
+      </button>
+      {children}
+    </section>
+  )
 }
 
-<ScrollShell>
+<PinnablePanel>
   <SlowTree />
-</ScrollShell>
+</PinnablePanel>
 ```
 
-The `<SlowTree />` element was created by `ScrollShell`'s parent, which didn't re-render. When `ScrollShell` renders, `children` is the exact same object as last time, so React skips it. No `memo` needed.
+The `<SlowTree />` element was created by `PinnablePanel`'s parent, which didn't re-render. When `PinnablePanel` renders, `children` is the exact same object as last time, so React skips it. No `memo` needed.
 
-**Proof.** Typing "hello": the broken page renders `SlowTree` 6 times, both fixes render it once.
+**Proof.** Typing "hello": the broken page renders `SlowTree` 6 times, moving the state down renders it once. Pinning and unpinning the panel twice: `SlowTree` still renders once.
 
 **When not to.** Don't contort a component tree to save renders nobody can feel. If the profiler says the page renders in 2ms, leave it. This matters when the tree is big or a component is slow.
 
@@ -116,7 +123,7 @@ Code: [`src/ch01-rendering/02-index-keys`](https://github.com/deepak-mishra/reac
 
 ## 1.3 A component defined inside a component
 
-**Symptom.** An input loses focus and its value after every keystroke, or whenever anything above it updates.
+**Symptom.** An input loses its value, and focus, whenever the component around it re-renders. Here that's a click on save; in real code it's anything from a timer to a context update.
 
 ```tsx
 export function BrokenForm() {
@@ -128,10 +135,10 @@ export function BrokenForm() {
   }
 
   return (
-    <div>
+    <>
       <Field />
       <button onClick={() => setSaves((n) => n + 1)}>save</button>
-    </div>
+    </>
   )
 }
 ```
@@ -142,7 +149,7 @@ It usually sneaks in because the inner component wants a variable from the outer
 
 **Fix.** Declare components at module level. Pass what they need as props.
 
-**Proof.** Type into the field, click save. Broken: the field is empty again. Fixed: it still says "Dee".
+**Proof.** Type "Dee" into the field, click save. Broken: the field is empty again. Fixed: it still says "Dee".
 
 **When not to.** There's no case for this pattern. If you need a render helper that closes over local variables, call it as a function (`{renderField()}`) rather than as a component (`<Field />`). Then it's part of the parent's output and has no identity of its own.
 
@@ -181,7 +188,7 @@ It works, sort of. The first render after the switch still shows Alice's draft, 
 
 New key, new instance, fresh state from `useState(user.name)`. No effect, no stale frame.
 
-**Proof.** Type "!" into Alice's draft, then switch to Bob. Without the key the field says "Alice!". With it, "Bob".
+**Proof.** Type "!" into Alice's draft, then switch to Bob. Without the key the field says "Alice!". With the effect patch it ends on "Bob", but only after one render that paired Bob's props with "Alice!". With the key, "Bob" from the first render.
 
 **When not to.** A key remounts the whole subtree, including anything below the editor that fetched on mount. If the subtree is big and only one field needs resetting, adjust that state during render instead, and store the previous id to compare against. That's rarer than people think. Reach for the key first.
 

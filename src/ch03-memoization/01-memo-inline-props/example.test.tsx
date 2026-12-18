@@ -15,7 +15,7 @@ test('broken: memo with inline props renders on every parent render', async () =
 })
 
 test('fixed: stable props let memo skip (two charts, one render each)', async () => {
-  render(<FixedDashboard />)
+  render(<FixedDashboard accent="teal" />)
   await tickThreeTimes()
   expect(renderCount('Chart')).toBe(2)
 })

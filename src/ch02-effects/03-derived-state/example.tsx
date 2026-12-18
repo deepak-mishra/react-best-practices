@@ -9,8 +9,9 @@ type Props = { items: Item[] }
 // Each change renders twice (once stale, once corrected) and for one commit
 // the screen shows data that doesn't match its props.
 export function BrokenTodoCount({ items }: Props) {
-  trackRender('BrokenTodoCount')
   const [remaining, setRemaining] = useState(0)
+  trackRender('BrokenTodoCount')
+  trackRender(`BrokenTodoCount showed ${remaining}`)
   useEffect(() => {
     setRemaining(items.filter((item) => !item.done).length)
   }, [items])

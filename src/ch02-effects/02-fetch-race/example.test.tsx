@@ -27,3 +27,14 @@ test.each([
 
   expect(screen.getByRole('paragraph')).toHaveTextContent(expected)
 })
+
+test.each([
+  ['broken', BrokenProfile, 'Alice'],
+  ['fixed', FixedProfile, 'loading'],
+])('%s: while user 2 loads, the screen shows %s', async (_, Profile, expected) => {
+  const server = controllableServer()
+  const { rerender } = render(<Profile userId="1" fetchUser={server.fetchUser} />)
+  await server.answer('1', 'Alice')
+  rerender(<Profile userId="2" fetchUser={server.fetchUser} />)
+  expect(screen.getByRole('paragraph')).toHaveTextContent(expected)
+})

@@ -11,7 +11,7 @@ You opt in per update. Nothing becomes concurrent by accident. The tools:
 - `<Suspense>`: "while this part is waiting for data or code, show a fallback"
 - `<Activity>` (19.2+): "hide this part without destroying it"
 
-Since React 19.3, separate transitions render independently. A slow transition no longer holds up an unrelated one that started later.
+Since React 19.3, separate transitions render independently ([release notes](https://github.com/facebook/react/releases/tag/v19.3.0)). A slow transition no longer holds up an unrelated one that started later.
 
 ---
 
@@ -63,7 +63,7 @@ const [isPending, startTransition] = useTransition()
 
 The tab button stays responsive and the old tab stays on screen until the new one is ready.
 
-**Proof.** jsdom has no frames, so a test can't show the lag. Run `pnpm dev`, open the playground, and type into both versions with CPU throttling at 4x in DevTools. The React Performance tracks in the Performance panel (chapter 8) show the urgent renders and the interrupted background renders as separate entries.
+**Proof.** jsdom has no frames, so a test can't show the lag, but it can count list renders. Three keystrokes: with `useDeferredValue` and no `memo`, the list renders 7 times (mount plus two per keystroke). With `memo`, 4 (mount plus one per keystroke, the background one). To see the lag itself, run `pnpm dev`, open the playground, and type into both versions with CPU throttling at 4x in DevTools. The React Performance tracks in the Performance panel (chapter 8) show the urgent renders and the interrupted background renders as separate entries.
 
 **When not to.** A transition can't make a controlled input itself non-blocking. The input's state update has to stay urgent. Defer what's downstream of it. And if the list is slow because it renders 10,000 rows, deferring hides the problem. Chapter 6 fixes it.
 
@@ -97,9 +97,11 @@ Code: [`src/ch05-concurrent/01-deferred-value`](https://github.com/deepak-mishra
 
 And start both requests *above* the boundaries, so they run in parallel. If `Feed` only starts fetching when it renders, and it only renders after `Profile` resolves, you've built a waterfall: the delays add up instead of overlapping.
 
+"Above" means a route loader, an event handler, a Server Component, or a cache that returns the same promise for the same key. Never call `fetch` directly in the render of the component that passes the promise down: every re-render creates a new promise, `use()` sees a new one, and the boundary suspends and refetches.
+
 **Proof.** With the feed promise never resolving, the broken page shows only "loading page". The fixed page shows the "Dee" heading next to "loading feed".
 
-**When not to.** Too many boundaries are a problem too. Ten skeletons popping in one at a time in random order looks worse than one short wait. Group things that belong together visually, and let React 19's batched reveals smooth out pieces that resolve close together.
+**When not to.** Too many boundaries are a problem too. Ten skeletons popping in one at a time in random order looks worse than one short wait. Group things that belong together visually, so related pieces appear together.
 
 Code: [`src/ch05-concurrent/02-suspense-boundaries`](https://github.com/deepak-mishra/react-best-practices/tree/master/src/ch05-concurrent/02-suspense-boundaries)
 

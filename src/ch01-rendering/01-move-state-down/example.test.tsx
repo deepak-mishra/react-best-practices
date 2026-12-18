@@ -15,7 +15,7 @@ test('fixed: state moved down, slow tree renders once', async () => {
   expect(renderCount('SlowTree')).toBe(1)
 })
 
-test('fixed: children created by the parent are skipped', async () => {
+test('fixed: toggling the panel twice skips the children created by the parent', async () => {
   render(<FixedWithChildren />)
   const button = screen.getByRole('button')
   await userEvent.click(button)

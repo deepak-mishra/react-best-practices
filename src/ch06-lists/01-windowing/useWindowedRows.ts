@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 type Options = { rowCount: number; rowHeight: number; viewportHeight: number; overscan?: number }
 
-type Window = {
+type RowWindow = {
   startIndex: number
   endIndex: number
   totalHeight: number
@@ -20,9 +20,10 @@ export function useWindowedRows({
   rowHeight,
   viewportHeight,
   overscan = DEFAULT_OVERSCAN,
-}: Options): Window {
-  const [scrollTop, setScrollTop] = useState(0)
-  const first = Math.floor(scrollTop / rowHeight)
+}: Options): RowWindow {
+  // Store the first visible row, not scrollTop. Scrolling within a row then
+  // sets the same number and React skips the render.
+  const [first, setFirst] = useState(0)
   const visible = Math.ceil(viewportHeight / rowHeight)
   const startIndex = Math.max(0, first - overscan)
   const endIndex = Math.min(rowCount, first + visible + overscan)
@@ -31,6 +32,6 @@ export function useWindowedRows({
     endIndex,
     totalHeight: rowCount * rowHeight,
     offsetTop: startIndex * rowHeight,
-    onScroll: (event) => setScrollTop(event.currentTarget.scrollTop),
+    onScroll: (event) => setFirst(Math.floor(event.currentTarget.scrollTop / rowHeight)),
   }
 }

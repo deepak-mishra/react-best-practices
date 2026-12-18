@@ -33,13 +33,13 @@ const endIndex = Math.min(rowCount, first + visible + overscan)
 ```
 
 ```tsx
-<div style={{ height: viewportHeight }} onScroll={onScroll}>
+<section aria-label="Orders" tabIndex={0} style={{ height: viewportHeight }} onScroll={onScroll}>
   <div style={{ height: rowCount * rowHeight }}>
     <ul style={{ transform: `translateY(${startIndex * rowHeight}px)` }}>
       {rows.slice(startIndex, endIndex).map((row) => <li key={row}>{row}</li>)}
     </ul>
   </div>
-</div>
+</section>
 ```
 
 (Geometry computed at runtime is the one place inline styles are the right tool.)
@@ -71,23 +71,21 @@ Code: [`src/ch06-lists/01-windowing`](https://github.com/deepak-mishra/react-bes
 
 **Why.** `selectedId` lives in the table, so the table renders, so every row renders (chapter 1). `Row` isn't memoized, and even if it were, `onSelect` is a new function for every row on every render (chapter 3).
 
-**Fix.** Three things, and you need all three:
+**Fix.**
 
 ```tsx
 const MemoRow = memo(Row)
 
-const onSelect = useCallback((next: number) => setSelectedId(next), [])
-
-<MemoRow key={id} id={id} isSelected={id === selectedId} onSelect={onSelect} />
+<MemoRow key={id} id={id} isSelected={id === selectedId} onSelect={setSelectedId} />
 ```
 
 - `memo` so a row *can* be skipped.
-- A stable `onSelect` so its props *are* equal.
+- A stable `onSelect`. The state setter already is one, so pass it straight down. No `useCallback` needed.
 - A per-row boolean, `isSelected`, instead of passing `selectedId` to every row. If every row receives `selectedId`, every row's props change when the selection changes, and `memo` skips nothing.
 
 **Proof.** Mount plus two selections on 1,000 rows. Broken: 3,000 row renders. Fixed: 1,003. That's 1,000 on mount, 1 for the first selection, and 2 for the second (the old row unselects, the new one selects).
 
-With the React Compiler on, the `memo` and `useCallback` come for free. The boolean prop doesn't. That's a data-shape decision the compiler can't make for you.
+**The React Compiler doesn't fix this one.** The test compiles the broken table with `'use memo'` on both components and it still renders rows 3,000 times. The compiler caches values within a render, but elements created per item inside `.map` are rebuilt every time, so each row is called again. Lists are where hand-written `memo` still earns its place.
 
 **When not to.** If rows are cheap and there are fifty of them, the broken version is fine and easier to read.
 
