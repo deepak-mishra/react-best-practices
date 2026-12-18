@@ -6,7 +6,7 @@ Every broken/fixed example comes with a test that measures the difference. When 
 
 Written for React 19.3 and the React Compiler 1.0.
 
-**Read it:** start with [Read this first](./book/index.md) here on GitHub, or read the [website version](https://blog.deepakmishra.com/react-best-practices/) with search and chapter navigation.
+**Read it:** start with [Read this first](./book/index.md) here on GitHub, or read the [website version](https://deepak-mishra.github.io/react-best-practices/) with search and chapter navigation.
 
 ## Contents
 
