@@ -44,6 +44,10 @@ export default defineConfig({
           { text: '9. A review checklist', link: '/09-review-checklist' },
         ],
       },
+      {
+        text: 'Deep dive',
+        items: [{ text: '10. Hooks in depth', link: '/10-hooks-in-depth' }],
+      },
     ],
     footer: { message: 'MIT licensed. Examples run on React 19.3.' },
   },

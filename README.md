@@ -22,6 +22,7 @@ Written for React 19.3 and the React Compiler 1.0.
 | 7 | [Actions and forms](./book/07-actions-and-forms.md) | `useActionState`, `useOptimistic`, uncontrolled forms |
 | 8 | [Measuring before you fix](./book/08-measuring.md) | Profiler, React Performance tracks, INP, render budgets |
 | 9 | [A review checklist](./book/09-review-checklist.md) | The book as questions to ask in code review |
+| 10 | [Hooks in depth](./book/10-hooks-in-depth.md) | How hooks are stored, every hook in React 19.3, and the gotchas each one has |
 
 ## Each section has the same shape
 

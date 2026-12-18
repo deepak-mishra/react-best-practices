@@ -34,7 +34,7 @@ Each section links to its folder under `src/`. One `example.tsx` holds both vers
 
 ## Reading order
 
-Chapters 1 and 2 are the foundation. Most performance problems in chapter 3 onwards are a chapter 1 problem in disguise, and most bugs are a chapter 2 problem. After that, read in any order.
+Chapters 1 and 2 are the foundation. Most performance problems in chapter 3 onwards are a chapter 1 problem in disguise, and most bugs are a chapter 2 problem. After that, read in any order. Chapter 10 is a deep dive into every hook in React 19.3; read it after chapter 2, or come back to it as a reference.
 
 1. [How React renders](./01-how-react-renders.md)
 2. [Effects](./02-effects.md)
@@ -45,3 +45,4 @@ Chapters 1 and 2 are the foundation. Most performance problems in chapter 3 onwa
 7. [Actions and forms](./07-actions-and-forms.md)
 8. [Measuring before you fix](./08-measuring.md)
 9. [A review checklist](./09-review-checklist.md)
+10. [Hooks in depth](./10-hooks-in-depth.md)

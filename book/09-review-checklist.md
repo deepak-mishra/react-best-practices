@@ -56,7 +56,23 @@ This is the book condensed into questions for code review. Ask them, don't enfor
 - [ ] Does optimistic UI roll back on failure? ([7.2](./07-actions-and-forms.md))
 - [ ] Does a large form re-render every field per keystroke? ([7.3](./07-actions-and-forms.md))
 
+## Hooks
+
+- [ ] Is every hook called unconditionally, in the same order, on every render? (`use` is the only exception.) ([10.1](./10-hooks-in-depth.md))
+- [ ] Does any update depend on the previous state without the updater form? ([10.2](./10-hooks-in-depth.md))
+- [ ] Is an expensive initial value passed as a call instead of a function? ([10.2](./10-hooks-in-depth.md))
+- [ ] Is any object or array in state mutated in place? ([10.2](./10-hooks-in-depth.md))
+- [ ] Does the screen show a value that lives in a ref? Is `ref.current` read during render? ([10.3](./10-hooks-in-depth.md))
+- [ ] Is a ref callback with cleanup recreated on every render? ([10.3](./10-hooks-in-depth.md))
+- [ ] Is `useLayoutEffect` doing work that doesn't need to block the paint? ([10.4](./10-hooks-in-depth.md))
+- [ ] Are ids for labels and ARIA built with `useId`, not hardcoded or random? ([10.5](./10-hooks-in-depth.md))
+- [ ] Does a component expose its DOM node through a ref where a small imperative handle would do? ([10.7](./10-hooks-in-depth.md))
+- [ ] Does a custom hook return a new object or function on every render? ([10.8](./10-hooks-in-depth.md))
+- [ ] Is `useFormStatus` called inside the form it reads, not in the component that renders it? ([10.9](./10-hooks-in-depth.md))
+
 ## Before approving a "performance" PR
 
 - [ ] Is there a before and after measurement, on a throttled CPU, on a production build? ([8](./08-measuring.md))
 - [ ] Is there a test that will fail if it regresses?
+
+Next: [Hooks in depth](./10-hooks-in-depth.md)
