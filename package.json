@@ -1,0 +1,44 @@
+{
+  "name": "react-best-practices",
+  "private": true,
+  "type": "module",
+  "description": "A book on React performance, gotchas and the reasoning behind them. Every claim backed by a runnable example and a test.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "book:dev": "vitepress dev book",
+    "book:build": "vitepress build book",
+    "book:preview": "vitepress preview book"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.8",
+    "@biomejs/biome": "^2.6.11",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitepress": "^1.6.4",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24"
+  }
+}
