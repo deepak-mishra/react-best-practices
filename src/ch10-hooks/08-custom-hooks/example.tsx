@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export type Size = { width: number; height: number }
 
@@ -53,9 +53,12 @@ export function FixedChart({ read, onLayout }: ChartProps) {
 }
 
 // Custom hooks share logic, not state. Each call gets its own useState.
+// The toggle function is stable too, so it's safe in a dependency array or
+// as a prop to a memoized child.
 export function useToggle(initial = false): [boolean, () => void] {
   const [on, setOn] = useState(initial)
-  return [on, () => setOn((v) => !v)]
+  const toggle = useCallback(() => setOn((v) => !v), [])
+  return [on, toggle]
 }
 
 export function TwoSwitches() {

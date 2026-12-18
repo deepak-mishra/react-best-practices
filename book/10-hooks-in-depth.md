@@ -284,6 +284,14 @@ A custom hook is a function whose name starts with `use` and that calls other ho
 
 Two components calling `useToggle()` get two separate `useState` slots. A custom hook is code reuse, nothing more. To share *state*, lift it up, use context, or use a store (chapter 4).
 
+```tsx
+export function useToggle(initial = false): [boolean, () => void] {
+  const [on, setOn] = useState(initial)
+  const toggle = useCallback(() => setOn((v) => !v), [])
+  return [on, toggle]
+}
+```
+
 **Proof.** Two switches built on the same hook toggle independently.
 
 ### Return stable values
@@ -300,7 +308,7 @@ function useViewport(read: () => Size): Size {
 
 **Why.** The hook rebuilds the object on every call. Every consumer's effect, `useMemo` or `memo` that depends on it sees a new reference each time.
 
-**Fix.** Return the state itself (`return size`). Its identity only changes when `setSize` gets a new value. If you have to build an object, memoize it. If you return functions, make them stable with `useCallback`, or let the compiler handle it.
+**Fix.** Return the state itself (`return size`). Its identity only changes when `setSize` gets a new value. If you have to build an object, memoize it. If you return functions, make them stable with `useCallback`, as `useToggle` above does, or let the compiler handle it.
 
 **Proof.** Two unrelated re-renders: the layout effect runs 3 times with the rebuilt object, once with the state object.
 
